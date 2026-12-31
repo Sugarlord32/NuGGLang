@@ -30,9 +30,9 @@ Ruby-inspired programming language.
   mutable `&mut x` references, and `private` / `public` method modifiers.
   Snippets cover immutable and mutable reference parameters plus private and
   public one-line method definitions.
-- **Fun builtins**: highlights `maybe` as a boolean literal and the playful
-  builtins `dice`, `coinflip`, `pick`, `shuffle`, `fortune`, and `pray`.
-  Snippets cover `maybe`, `pray()`, and `dice(...)`.
+- **Fun builtins**: highlights `maybe` as a boolean literal plus a handful of
+  playful built-ins, with a few matching snippets. (Some things are more fun
+  to find yourself.)
 - **Snippets** for common GGLang constructs (see the table below).
 - **Run File** command: saves the current `.gg` file and runs it in an
   integrated terminal named **GGLang**.
@@ -155,7 +155,6 @@ Type the prefix in a `.gg` file and press `Tab` (or accept the suggestion).
 | `privdef` | Private method (`private def ...`) |
 | `pubdef` | Explicitly public method (`public def ...`) |
 | `maybe` | Random boolean literal (`maybe`, 50/50 true or false) |
-| `pray` | Built-in no-op `pray()` call |
 | `dice` | Dice roll (`dice(20)`) |
 | `method` | Method definition with typed parameter and return type |
 

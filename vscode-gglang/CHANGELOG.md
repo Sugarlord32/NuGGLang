@@ -7,9 +7,8 @@ file.
 
 ### Added
 
-- Highlighting for the `maybe` boolean literal and playful builtins (`dice`,
-  `coinflip`, `pick`, `shuffle`, `fortune`, `pray`), with snippets for `maybe`,
-  `pray()`, and `dice(...)`.
+- Highlighting for the `maybe` boolean literal and several playful builtins,
+  plus a few matching snippets.
 - `gglang.startQuest` — **GGLang: Start Quest** command: pick a built-in
   teaching quest in a Quick Pick and open a **GGLang Quest** terminal running
   `quest <id>`.
