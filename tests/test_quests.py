@@ -40,18 +40,45 @@ class QuestContentTests(unittest.TestCase):
     def test_quest_ids_are_unique_and_metadata_is_present(self):
         ids = [q.id for q in quests.QUESTS]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertGreaterEqual(len(quests.QUESTS), 8)
+        self.assertGreaterEqual(len(quests.QUESTS), 12)
+        self.assertIn("closure-counter", ids)
+        self.assertIn("flatten-thyself", ids)
+        self.assertIn("stack-machine", ids)
+        self.assertIn("champions-road", ids)
+        difficulties = {quest.difficulty for quest in quests.QUESTS}
+        self.assertIn("extra hard", difficulties)
+        self.assertIn("super expert", difficulties)
+        self.assertIn("champion", difficulties)
         for quest in quests.QUESTS:
             with self.subTest(quest=quest.id):
                 self.assertTrue(quest.title)
                 self.assertTrue(quest.summary)
                 self.assertTrue(quest.prompt)
                 self.assertTrue(quest.starter)
-                self.assertTrue(quest.hints)
+                self.assertGreaterEqual(len(quest.hints), 3)
+                self.assertEqual(len(quest.hints), len(set(quest.hints)))
                 self.assertTrue(quest.solution)
                 self.assertTrue(quest.tests)
+                self.assertTrue(quest.cheese_rule)
+                self.assertIn(quest.cheese_rule, quests._CHEESE_RULES)
+                self.assertTrue(quest.cheese_title)
+                self.assertTrue(quest.cheese_text)
+                todo_lines = [
+                    line.strip() for line in quest.starter.splitlines()
+                    if "# TODO" in line
+                ]
+                self.assertTrue(todo_lines, "starter should include TODO guidance")
+                for line in todo_lines:
+                    self.assertRegex(line, r"# TODO: \S")
                 self.assertIs(quests.get_quest(quest.id), quest)
                 self.assertIsNone(quests.get_quest("no-such-quest"))
+
+    def test_all_reference_solutions_avoid_cheese_achievements(self):
+        for quest in quests.QUESTS:
+            with self.subTest(quest=quest.id):
+                features = quests._ast_features(parse(quest.solution))
+                self.assertIsNone(quests._cheese_achievement(quest, features))
+                self.assertTrue(quests._CHEESE_RULES[quest.cheese_rule](set()))
 
     def test_all_reference_solutions_pass_their_tests(self):
         for quest in quests.QUESTS:
@@ -112,7 +139,7 @@ class QuestListingAndHelpTests(unittest.TestCase):
         code, out, err = _quest_main(["belt-basics", "--hint"])
         self.assertEqual(code, 0)
         self.assertEqual(err, "")
-        self.assertIn("Quest 1/8: Belt Basics", out)
+        self.assertIn("Quest 1/12: Belt Basics", out)
         self.assertIn(quest.prompt.strip().splitlines()[0], out)
         for hint in quest.hints:
             self.assertIn(hint, out)
@@ -163,6 +190,45 @@ class QuestFileCheckTests(unittest.TestCase):
                     self.assertEqual(code, 0, out + err)
                     self.assertIn(f"Quest complete: {quest.title}!", out)
                     self.assertIn("All checks passed", out)
+                    self.assertNotIn("Achievement unlocked", out)
+
+    def test_cheesy_shortcut_unlocks_achievement(self):
+        source = (
+            "def double(x)\n"
+            "  x * 2\n"
+            "end\n"
+            "def add_one(x)\n"
+            "  x + 1\n"
+            "end\n"
+            "def pipeline(x)\n"
+            "  add_one(double(x))\n"
+            "end\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "cheese.gg")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(source)
+            code, out, err = _quest_main(["belt-basics", path])
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Achievement unlocked: No Belt Required", out)
+        self.assertIn("without actually using a belt", out)
+
+    def test_cheesy_universe_shortcut_unlocks_achievement(self):
+        source = (
+            "def branches(x)\n"
+            "  [x * 2, x + 1]\n"
+            "end\n"
+            "def branch_total(x)\n"
+            "  x * 2 + x + 1\n"
+            "end\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "cheese.gg")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(source)
+            code, out, err = _quest_main(["universes", path])
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("Achievement unlocked: Timeline Denier", out)
 
     def test_starter_file_fails_with_hint(self):
         quest = quests.get_quest("belt-basics")
@@ -242,7 +308,7 @@ class QuestInteractiveTests(unittest.TestCase):
         script = ":hint\n" + quest.solution + ":check\n"
         code, out = self._run("belt-basics", script)
         self.assertEqual(code, 0)
-        self.assertIn("Quest 1/8: Belt Basics", out)
+        self.assertIn("Quest 1/12: Belt Basics", out)
         self.assertIn("Hint 1:", out)
         self.assertIn("Quest complete: Belt Basics!", out)
         self.assertIn("Next up: Tap & Assign", out)
@@ -253,6 +319,7 @@ class QuestInteractiveTests(unittest.TestCase):
         script = (
             ":check\n"
             ":bogus\n"
+            ":hint\n"
             ":hint\n"
             ":hint\n"
             ":hint\n"

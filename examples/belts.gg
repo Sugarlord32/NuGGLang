@@ -38,4 +38,6 @@ puts greeting
 puts answer
 
 # The underscore placeholder makes the belt value visible inside expressions.
-puts 10 --> add(_, 5) --> "result=" + _.to_s
+puts 10 --> add(_, 5) --> "result=" + _.to_str
+puts "hi" --> to_str
+puts 10 --> to_str

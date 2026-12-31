@@ -304,7 +304,7 @@
       "patterns": [
         {
           "name": "support.function.gg",
-          "match": "\\b(?:print|puts|p|input|len|type|assert|append|pop|remove|int|float|str|bool|symbol|abs|min|max|sum|sorted|range|read_file|write_file|exit|dice|coinflip|pick|shuffle|fortune|pray)(?=\\s*\\()"
+          "match": "\\b(?:print|puts|p|input|len|type|assert|append|pop|remove|int|float|str|to_str|to_s|bool|symbol|abs|min|max|sum|sorted|range|read_file|write_file|exit|dice|coinflip|pick|shuffle|fortune|pray)(?=\\s*\\()"
         }
       ]
     },

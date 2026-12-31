@@ -801,6 +801,7 @@ puts true.even? if false
     def test_generic_methods(self):
         out, _ = run("""
 puts 5.to_s
+puts 5.to_str
 puts 5.inspect
 puts 5.type
 puts 5.is_a?("int")
@@ -815,7 +816,7 @@ puts [].is_a?("list")
 puts {}.is_a?("dict")
 """)
         self.assertEqual(out, (
-            "5\n5\nint\ntrue\ntrue\ntrue\nfalse\ntrue\ntrue\nnil\ntrue\ntrue\n"
+            "5\n5\n5\nint\ntrue\ntrue\ntrue\nfalse\ntrue\ntrue\nnil\ntrue\ntrue\n"
             "true\n"
         ))
 

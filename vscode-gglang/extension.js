@@ -19,7 +19,11 @@ const QUEST_CHOICES = [
   { id: 'exceptions', label: '5. Safe Landing', detail: 'begin, rescue, and raise' },
   { id: 'classes', label: '6. Class Act', detail: 'classes, @ivars, and private methods' },
   { id: 'universes', label: '7. Split the Timeline', detail: '--< ... >--, _, and >-- sum' },
-  { id: 'fun-and-maybe', label: '8. Chaos Carnival', detail: 'maybe, pray(), and random builtins' },
+  { id: 'fun-and-maybe', label: '8. Chaos Carnival', detail: 'maybe and random builtins' },
+  { id: 'closure-counter', label: '9. Closure Counter', detail: 'closures and returned functions' },
+  { id: 'flatten-thyself', label: '10. Flatten Thyself', detail: 'recursion and nested lists' },
+  { id: 'stack-machine', label: '11. Stack Attack', detail: 'classes, private helpers, and errors' },
+  { id: 'champions-road', label: '12. Champion\'s Road', detail: 'belts, refs, universes, and classes together' },
 ];
 
 let outputChannel;

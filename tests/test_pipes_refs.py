@@ -88,8 +88,12 @@ puts -5 --> abs
 puts [3, 1, 2] --> sorted
 puts "abc" --> len
 puts [1, 2, 3] --> sum
+puts "hi" --> to_str
+puts 7 --> to_str
+puts "yo" --> to_s
+puts 8 --> to_s
 """)
-        self.assertEqual(out, "5\n1\n2\n3\n3\n6\n")
+        self.assertEqual(out, "5\n1\n2\n3\n3\n6\nhi\n7\nyo\n8\n")
 
     def test_pipe_precedence(self):
         out, _ = run("""

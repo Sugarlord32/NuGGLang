@@ -9,9 +9,11 @@ file.
 
 - Highlighting for the `maybe` boolean literal and several playful builtins,
   plus a few matching snippets.
-- `gglang.startQuest` — **GGLang: Start Quest** command: pick a built-in
+- `gglang.startQuest` — **GGLang: Start Quest** command: pick any built-in
   teaching quest in a Quick Pick and open a **GGLang Quest** terminal running
-  `quest <id>`.
+  `quest <id>`. The picker includes the extra-hard, super-expert, and
+  champion's-road quests too.
+- Highlighting for the bare `to_str` and `to_s` builtins.
 
 ## [1.0.0] - 2026-12-30
 

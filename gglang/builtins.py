@@ -184,6 +184,16 @@ def _fn_str(interp, args, line):
     return interp.to_s(args[0], line)
 
 
+def _fn_to_str(interp, args, line):
+    check_arg_count(interp, "to_str", args, 1, 1, line)
+    return interp.to_s(args[0], line)
+
+
+def _fn_to_s(interp, args, line):
+    check_arg_count(interp, "to_s", args, 1, 1, line)
+    return interp.to_s(args[0], line)
+
+
 def _fn_bool(interp, args, line):
     check_arg_count(interp, "bool", args, 1, 1, line)
     return truthy(args[0])
@@ -438,6 +448,8 @@ BUILTIN_FUNCTIONS: Dict[str, Callable[[Any, List[Any], Optional[int]], Any]] = {
     "int": _fn_int,
     "float": _fn_float,
     "str": _fn_str,
+    "to_str": _fn_to_str,
+    "to_s": _fn_to_s,
     "bool": _fn_bool,
     "append": _fn_append,
     "pop": _fn_pop,
@@ -509,6 +521,7 @@ def _m_to_float(interp, recv, args, line):
 
 GENERIC_METHODS: Dict[str, MethodEntry] = {
     "to_s": (0, 0, _m_to_s),
+    "to_str": (0, 0, _m_to_s),
     "inspect": (0, 0, _m_inspect),
     "nil?": (0, 0, _m_nil_p),
     "type": (0, 0, _m_type),

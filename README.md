@@ -44,6 +44,9 @@ Inside a quest, use `:check`, `:hint`, `:solution`, and `:exit`. From the shell
 you can also try `gglang quest <id> --hint`, `--solution`, `--start` (writes a
 starter file), or `gglang quest <id> file.gg` to check saved code.
 
+Quests start gentle and ramp up to extra-hard, super-expert, and a final
+champion's road. Outsmarting a quest might even earn you a cheeky achievement.
+
 Or hop into the REPL with `gglang repl` (or just `gglang` in a terminal):
 
 ```text
@@ -156,6 +159,7 @@ def add(a: int, b: int)
 end
 
 puts 5 --> add(_, 3)       # 8
+puts "hi" --> to_str       # bare builtins work as belt steps
 5 ->> puts                 # prints 5, still evaluates to 5
 puts "42" ~~> add(_, 8)    # 50
 "hi" -:> greeting          # greeting == "hi"
@@ -229,7 +233,7 @@ one type, several, a catch-all, or re-raise with bare `raise`.
 ### Built-ins and random toys
 
 Useful everyday built-ins: `puts`, `print`, `p`, `input`, `len`, `type`,
-`assert`, `int`, `float`, `str`, `bool`, `symbol`, `append`, `pop`, `remove`,
+`assert`, `int`, `float`, `str`, `to_str`/`to_s`, `bool`, `symbol`, `append`, `pop`, `remove`,
 `abs`, `min`, `max`, `sum`, `sorted`, `range`, `read_file`, `write_file`, and
 `exit`.
 
