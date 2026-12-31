@@ -1,0 +1,69 @@
+# Classes, inheritance, method visibility, constants and list helpers.
+
+class Animal
+  const KIND = "animal"
+
+  def initialize(name: str)
+    @name = name
+  end
+
+  public
+  def name() -> str
+    @name
+  end
+
+  def speak() -> str
+    "#{@name} makes a sound"
+  end
+
+  def describe() -> str
+    "#{@name} [#{kind_tag}]"
+  end
+
+  private
+  def kind_tag() -> str
+    KIND + ":" + self.secret_tag
+  end
+
+  def secret_tag() -> str
+    "ok"
+  end
+end
+
+class Dog < Animal
+  public
+  def speak() -> str
+    "#{@name} says woof"
+  end
+end
+
+a = Animal.new("Generic")
+d = Dog.new("Rex")
+puts a.speak
+puts d.speak
+puts d.name
+puts d.describe
+puts Animal.KIND
+
+begin
+  puts d.kind_tag
+rescue NoMethodError => e
+  puts "#{e.type}: kind_tag is private"
+end
+
+# Lists support Ruby-style helpers and functional methods.
+def double(x)
+  x * 2
+end
+
+def even(x)
+  x % 2 == 0
+end
+
+nums = [3, 1, 4, 1, 5]
+puts nums.length
+p nums.sort
+p nums.reverse
+p nums.map(double)
+p nums.filter(even)
+puts nums.sum

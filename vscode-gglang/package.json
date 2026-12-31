@@ -1,0 +1,142 @@
+{
+  "name": "gglang",
+  "displayName": "GGLang",
+  "description": "GGLang language support for VS Code: syntax highlighting, snippets, run/check commands, diagnostics, and a REPL launcher.",
+  "version": "1.0.0",
+  "publisher": "gglang",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": ">=1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "gglang",
+    "gg",
+    "language",
+    "syntax highlighting",
+    "snippets"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:gg",
+    "onCommand:gglang.runFile",
+    "onCommand:gglang.checkFile",
+    "onCommand:gglang.startRepl"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "gg",
+        "aliases": [
+          "GGLang",
+          "gg"
+        ],
+        "extensions": [
+          ".gg"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gg",
+        "scopeName": "source.gg",
+        "path": "./syntaxes/gg.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "gg",
+        "path": "./snippets/gg.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "gglang.runFile",
+        "title": "Run File",
+        "category": "GGLang",
+        "icon": "$(play)"
+      },
+      {
+        "command": "gglang.checkFile",
+        "title": "Check File",
+        "category": "GGLang",
+        "icon": "$(check)"
+      },
+      {
+        "command": "gglang.startRepl",
+        "title": "Start REPL",
+        "category": "GGLang",
+        "icon": "$(terminal)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "gglang.runFile",
+          "when": "true"
+        },
+        {
+          "command": "gglang.checkFile",
+          "when": "true"
+        },
+        {
+          "command": "gglang.startRepl",
+          "when": "true"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "gglang.runFile",
+          "when": "resourceLangId == gg",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gglang.checkFile",
+          "when": "resourceLangId == gg",
+          "group": "navigation@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "gglang.runFile",
+          "when": "resourceExtname == .gg",
+          "group": "gglang@1"
+        },
+        {
+          "command": "gglang.checkFile",
+          "when": "resourceExtname == .gg",
+          "group": "gglang@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "gglang.runFile",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorLangId == gg"
+      },
+      {
+        "command": "gglang.checkFile",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "editorLangId == gg"
+      }
+    ],
+    "configuration": {
+      "title": "GGLang",
+      "properties": {
+        "gglang.executable": {
+          "type": "string",
+          "default": "gglang",
+          "description": "Command or path used to invoke the GGLang interpreter. May include arguments, for example \"python3 -m gglang\" or a quoted path to a virtual environment's gglang executable."
+        }
+      }
+    }
+  }
+}

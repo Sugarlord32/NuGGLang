@@ -1,0 +1,191 @@
+{
+  "Function definition": {
+    "prefix": "def",
+    "body": [
+      "def ${1:name}(${2:args})",
+      "  $0",
+      "end"
+    ],
+    "description": "Define a GGLang function"
+  },
+  "Class with initialize": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name}",
+      "  def initialize(${2:args})",
+      "    $0",
+      "  end",
+      "end"
+    ],
+    "description": "Define a class with an initialize method"
+  },
+  "If / elsif / else": {
+    "prefix": "if",
+    "body": [
+      "if ${1:condition}",
+      "  $2",
+      "elsif ${3:other_condition}",
+      "  $4",
+      "else",
+      "  $5",
+      "end",
+      "$0"
+    ],
+    "description": "If / elsif / else block"
+  },
+  "Unless block": {
+    "prefix": "unless",
+    "body": [
+      "unless ${1:condition}",
+      "  $0",
+      "end"
+    ],
+    "description": "Unless block"
+  },
+  "While loop": {
+    "prefix": "while",
+    "body": [
+      "while ${1:condition}",
+      "  $0",
+      "end"
+    ],
+    "description": "While loop"
+  },
+  "For-in loop": {
+    "prefix": "for",
+    "body": [
+      "for ${1:item} in ${2:collection}",
+      "  $0",
+      "end"
+    ],
+    "description": "Iterate over a collection with for ... in ... end"
+  },
+  "Begin / rescue / ensure": {
+    "prefix": "begin",
+    "body": [
+      "begin",
+      "  $1",
+      "rescue ${2:ValueError} => ${3:e}",
+      "  $4",
+      "ensure",
+      "  $5",
+      "end",
+      "$0"
+    ],
+    "description": "Exception handling block with rescue binding and ensure"
+  },
+  "Case / when": {
+    "prefix": "case",
+    "body": [
+      "case ${1:value}",
+      "when ${2:pattern}",
+      "  $3",
+      "else",
+      "  $4",
+      "end",
+      "$0"
+    ],
+    "description": "Case expression with a when clause and else fallback"
+  },
+  "Typed variable declaration": {
+    "prefix": "var",
+    "body": "${1:name}: ${2:int} = $0",
+    "description": "Typed variable declaration (name: Type = value)"
+  },
+  "Inferred variable declaration": {
+    "prefix": "infer",
+    "body": "${1:name} := $0",
+    "description": "Inferred-type variable declaration (name := value)"
+  },
+  "Constant declaration": {
+    "prefix": "const",
+    "body": "const ${1:NAME} = ${2:value}$0",
+    "description": "Constant declaration"
+  },
+  "Pipe": {
+    "prefix": "pipe",
+    "body": "${1:value} --> ${2:function}$0",
+    "description": "Pass a value through a pipe step (-->)"
+  },
+  "Coercion pipe": {
+    "prefix": "coerce",
+    "body": "${1:value} ~~> ${2:function}(_)$0",
+    "description": "Coercion pipe: pass value as _ and coerce it to the parameter type (~~>)"
+  },
+  "Assignment pipe": {
+    "prefix": "assignpipe",
+    "body": "${1:value} -:> ${2:name}$0",
+    "description": "Assignment pipe: pipe a value into a variable (-:>)"
+  },
+  "Tap pipe": {
+    "prefix": "tap",
+    "body": "${1:value} ->> ${2:function}(_)$0",
+    "description": "Tap pipe: execute a step for its side effects and keep the original value (->>)"
+  },
+  "Parallel universe": {
+    "prefix": "universe",
+    "body": [
+      "${1:value} --< {",
+      "  ${2:a}: ${3:expression},",
+      "  ${4:b}: ${5:expression}",
+      "} >--${6: sum}$0"
+    ],
+    "description": "Parallel universe: evaluate branches on the same value and merge results with >--"
+  },
+  "Nested parallel universe": {
+    "prefix": "nesteduniverse",
+    "body": [
+      "${1:value} --< {",
+      "  ${2:a}: --< {${3:n}: ${4:expression}, ${5:m}: ${6:expression}} >--,",
+      "  ${7:b}: --< {${8:x}: ${9:expression}, ${10:y}: ${11:expression}} >--",
+      "} >--${12: sum}$0"
+    ],
+    "description": "Nested parallel universes: branches may split into their own sub-universes"
+  },
+  "main(ARGV)": {
+    "prefix": "main",
+    "body": [
+      "def main(${1:ARGV}: list)",
+      "  $0",
+      "end"
+    ],
+    "description": "Program entry point that receives ARGV"
+  },
+  "Reference parameter": {
+    "prefix": "ref",
+    "body": "&${1:name}: ${2:int}",
+    "description": "Immutable reference parameter (read-only view of a caller value) for use in a def parameter list"
+  },
+  "Mutable reference parameter": {
+    "prefix": "refmut",
+    "body": "&mut ${1:name}: ${2:int}",
+    "description": "Mutable reference parameter (caller-visible mutation) for use in a def parameter list"
+  },
+  "Private method": {
+    "prefix": "privdef",
+    "body": [
+      "private def ${1:name}(${2:args})",
+      "  $0",
+      "end"
+    ],
+    "description": "Private method (callable only from methods on the same instance)"
+  },
+  "Public method": {
+    "prefix": "pubdef",
+    "body": [
+      "public def ${1:name}(${2:args})",
+      "  $0",
+      "end"
+    ],
+    "description": "Explicitly public method"
+  },
+  "Method definition": {
+    "prefix": "method",
+    "body": [
+      "def ${1:name}(${2:arg}: ${3:int}) -> ${4:void}",
+      "  $0",
+      "end"
+    ],
+    "description": "Method definition with a typed parameter and return type"
+  }
+}

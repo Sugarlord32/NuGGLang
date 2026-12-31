@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gglang"
+version = "1.0.0"
+description = "GGLang - a small, dependency-free, Ruby-inspired programming language"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "GGLang contributors" }]
+keywords = ["language", "interpreter", "ruby", "gglang"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Interpreters",
+]
+dependencies = []
+
+[project.scripts]
+gglang = "gglang.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["gglang*"]

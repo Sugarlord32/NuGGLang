@@ -1,0 +1,41 @@
+# Belts (pipelines) and modifiers.
+
+def add(a: int, b: int) -> int
+  a + b
+end
+
+def double(x)
+  x * 2
+end
+
+def record(x)
+  puts "saw #{x}"
+  x * 1000
+end
+
+def need_str(s: str) -> str
+  s
+end
+
+puts 5 --> add(_, 3) --> double           # 16 via explicit placeholders
+puts 5 --> double --> add(_, 1)           # 11 via a bare callable
+puts 0 --> add(_, 1) {5}                  # {n} repeats the step -> 5
+puts 5 --> double if false                # `if` skips the step -> 5
+
+# ->> is the tap belt: run the step for side effects, keep the incoming value.
+puts 5 ->> record --> double              # prints "saw 5", then 10
+puts 5 ->> add(_, 3)                      # 5 (the +3 result is discarded)
+
+# ~~> coerces the incoming value to the target parameter type.
+puts "42" ~~> add(_, 8)                   # "42" coerced to int 42 -> 50
+puts 5 ~~> need_str                       # int coerced to str -> "5"
+
+# -:> assigns the incoming value; an optional type locks later assignments.
+"hello" -:> greeting
+puts greeting
+
+42 -:> answer: int
+puts answer
+
+# The underscore placeholder makes the belt value visible inside expressions.
+puts 10 --> add(_, 5) --> "result=" + _.to_s

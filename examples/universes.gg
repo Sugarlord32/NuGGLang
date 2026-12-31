@@ -1,0 +1,31 @@
+# Parallel universes: every branch receives the same `_` value, and `>--`
+# merges all leaf branch results into one list.
+
+def add(a, b)
+  a + b
+end
+
+def sub(a, b)
+  a - b
+end
+
+# Flat universe: `_` is 5 in both branches.
+p 5 --< {x: add(_, 3), y: sub(_, 2)} >--          # [8, 3]
+puts 5 --< {x: add(_, 3), y: sub(_, 2)} >-- sum  # 11 (implicit belt step)
+puts 5 --< {x: add(_, 3), y: sub(_, 2)} >-- --> sum # same thing, explicit
+
+# Branches can contain nested sub-universes. All four leaf outcomes merge.
+p 5 --< {
+  a: --< {n: add(_, 1), m: add(_, 2)} >--,
+  b: --< {x: add(_, 3), y: add(_, 4)} >--
+} >--                                             # [6, 7, 8, 9]
+
+# Add `sum` (or any step) right after a nested `>--` to collapse that branch.
+p 5 --< {
+  a: --< {n: add(_, 1), m: add(_, 2)} >-- sum,
+  b: --< {x: add(_, 3), y: add(_, 4)} >-- sum
+} >--                                             # [13, 17]
+
+# `_ --< ... >--` and the leading short form `--< ... >--` are equivalent
+# inside a branch. Use `>--` on every universe; an unmerged one raises
+# TimelineCasualtyError at parse time.

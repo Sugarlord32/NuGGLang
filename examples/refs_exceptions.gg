@@ -1,0 +1,64 @@
+# References (immutable by default) and structured exceptions.
+
+def read_value(r: &int) -> int
+  r
+end
+
+def bump(r: &mut int)
+  r = r + 1
+end
+
+value = 10
+puts read_value(&value)        # 10
+puts read_value(&mut value)    # 10 (a mutable borrow can be read as immutable)
+bump(&mut value)
+puts value                     # 11
+
+read_only = &value
+puts read_only.value           # 11
+puts read_only.immutable?      # true
+begin
+  read_only.value = 99
+rescue ConstError => e
+  puts "#{e.type}: immutable reference blocked write"
+end
+puts value                     # still 11
+
+mutable = &mut value
+mutable.set(20)
+puts value                     # 20
+
+const LIMIT = 100
+limit_ref = &LIMIT
+puts limit_ref.value           # 100
+begin
+  limit_ref.set(0)
+rescue ConstError => e
+  puts "#{e.type}: constant reference is read-only"
+end
+puts LIMIT                     # still 100
+
+def divide(a: int, b: int)
+  if b == 0
+    raise ZeroDivisionError, "cannot divide by zero"
+  end
+  a / b
+end
+
+begin
+  puts divide(10, 2)
+  puts divide(10, 0)
+rescue ZeroDivisionError => e
+  puts "caught #{e.type}: #{e.message} (line #{e.line})"
+else
+  puts "no error"
+ensure
+  puts "ensure always runs"
+end
+
+# Catch-all and custom exception names are supported too.
+begin
+  raise "plain runtime error"
+rescue => e
+  puts e.message
+end

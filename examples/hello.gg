@@ -1,0 +1,22 @@
+# Basic values, variables, functions and ARGV.
+name := "world"
+puts "Hello, #{name}!"
+
+const VERSION = "1.0"
+puts "GGLang #{VERSION}"
+
+def greet(who: str, prefix: str = "Hi") -> str
+  "#{prefix}, #{who}!"
+end
+
+puts greet("GGLang")
+puts greet("team", "Welcome")
+
+# If a top-level `main` exists, it is called after the module body.
+def main(args: list)
+  if len(args) > 0
+    puts "arguments: " + args.join(", ")
+  else
+    puts "no arguments"
+  end
+end
