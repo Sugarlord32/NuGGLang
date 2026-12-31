@@ -672,7 +672,7 @@ class Parser:
         if tok.kind in ("INT", "FLOAT", "STRING", "SYMBOL", "IDENT", "IVAR"):
             return True
         if tok.kind == "KEYWORD" and tok.value in (
-                "true", "false", "nil", "self", "super", "not"):
+                "true", "false", "maybe", "nil", "self", "super", "not"):
             return True
         if tok.kind == "OP" and tok.value in ("(", "[", "{", "-", "+", "!", "&"):
             return True
@@ -867,7 +867,7 @@ class Parser:
         if tok.kind in ("INT", "FLOAT", "STRING", "SYMBOL", "IDENT", "IVAR"):
             return True
         if tok.kind == "KEYWORD" and tok.value in (
-                "true", "false", "nil", "self", "super", "not"):
+                "true", "false", "maybe", "nil", "self", "super", "not"):
             return True
         if tok.kind == "OP" and tok.value == "{":
             # `value --> fn {3}` is the repetition modifier, not a command
@@ -935,6 +935,9 @@ class Parser:
             if kw == "false":
                 self.advance()
                 return A.BoolLit(False, line=tok.line)
+            if kw == "maybe":
+                self.advance()
+                return A.MaybeLit(line=tok.line)
             if kw == "nil":
                 self.advance()
                 return A.NilLit(line=tok.line)

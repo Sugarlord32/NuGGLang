@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import List, Optional
 
+from .flavor import append_error_note
+
 
 class GGError(Exception):
     """Base class for everything GGLang raises."""
@@ -20,7 +22,8 @@ class GGSyntaxError(GGError):
         self.col = col
         self.source = source
 
-    def format(self, filename: Optional[str] = None) -> str:
+    def format(self, filename: Optional[str] = None,
+               flavor: bool = False) -> str:
         where = f"line {self.line}, column {self.col}"
         if filename:
             where = f"{filename}:{self.line}:{self.col}"
@@ -32,6 +35,8 @@ class GGSyntaxError(GGError):
                 out += f"\n  {self.line:>4} | {text}"
                 caret = " " * max(0, self.col - 1)
                 out += f"\n       | {caret}^"
+        if flavor:
+            out = append_error_note(out)
         return out
 
 
@@ -50,9 +55,11 @@ class TimelineCasualtyError(GGSyntaxError):
                  source: Optional[str] = None):
         super().__init__(message, line, col, source)
 
-    def format(self, filename: Optional[str] = None) -> str:
-        out = super().format(filename)
-        return out.replace("syntax error", "TimelineCasualtyError", 1)
+    def format(self, filename: Optional[str] = None,
+               flavor: bool = False) -> str:
+        out = super().format(filename, flavor=False)
+        out = out.replace("syntax error", "TimelineCasualtyError", 1)
+        return append_error_note(out) if flavor else out
 
 
 class GGRuntimeError(GGError):
@@ -66,14 +73,15 @@ class GGRuntimeError(GGError):
         self.line = line
         self.stack = list(stack or [])
 
-    def format(self, filename: Optional[str] = None) -> str:
+    def format(self, filename: Optional[str] = None,
+               flavor: bool = False) -> str:
         loc = ""
         if self.line is not None:
             loc = f" (line {self.line}" + (f" in {filename}" if filename else "") + ")"
         out = f"{self.type_name}: {self.message}{loc}"
         for frame in self.stack:
             out += f"\n    from {frame}"
-        return out
+        return append_error_note(out) if flavor else out
 
 
 class GGExit(GGError):

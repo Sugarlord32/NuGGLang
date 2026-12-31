@@ -12,7 +12,7 @@ KEYWORDS = {
     "def", "end", "class", "if", "elsif", "else", "unless", "while",
     "until", "for", "in", "do", "return", "break", "next", "begin",
     "rescue", "ensure", "raise", "case", "when", "then", "const",
-    "and", "or", "not", "true", "false", "nil", "self", "super", "loop",
+    "and", "or", "not", "true", "false", "maybe", "nil", "self", "super", "loop",
 }
 
 # Tokens after which a newline is a continuation, not a statement end.

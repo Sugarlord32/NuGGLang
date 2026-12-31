@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import functools
+import random
 import sys
 from typing import Any, Dict, List, Optional, TextIO
 
@@ -12,6 +13,7 @@ from .builtins import (
     method_entry_for,
 )
 from .errors import GGExit, GGRuntimeError
+from .flavor import ZERO_DIVISION_MESSAGE, ZERO_MODULO_MESSAGE
 from .runtime import (
     BuiltinFunction, BuiltinMethod, Cell, Environment, ExceptionClass,
     GGExceptionValue, RangeValue, Ref, RefSlot, Symbol, _UNSET, check_arg_count,
@@ -278,11 +280,20 @@ def _type_assignable(actual: str, expected: str) -> bool:
 class Interpreter:
     def __init__(self, debug: bool = False, argv: Optional[List[str]] = None,
                  stdout: Optional[TextIO] = None, stdin: Optional[TextIO] = None,
-                 filename: Optional[str] = None):
+                 filename: Optional[str] = None, flavor: bool = True,
+                 seed: Optional[int] = None,
+                 step_limit: Optional[int] = None):
         self.debug = debug
         self.stdout = stdout if stdout is not None else sys.stdout
         self.stdin = stdin if stdin is not None else sys.stdin
         self.filename = filename
+        self.flavor = flavor
+        # All random language features (`maybe`, dice, coinflip, pick,
+        # shuffle, fortune) draw from this RNG so `--seed` can make programs
+        # reproducible. Quests also use it for stable runs.
+        self.rng = random.Random(seed)
+        self.step_limit = step_limit
+        self.steps = 0
 
         self.root_env = Environment()
         self.root_env.is_builtin_root = True
@@ -373,6 +384,14 @@ class Interpreter:
     def execute(self, node: Optional[A.Node]) -> Any:
         if node is None:
             return None
+        if self.step_limit is not None:
+            self.steps += 1
+            if self.steps > self.step_limit:
+                line = getattr(node, "line", None) or None
+                raise GGRuntimeError(
+                    "RuntimeError",
+                    "execution step limit exceeded (possible infinite loop)",
+                    line, list(reversed(self.frames)))
         method = getattr(self, "visit_" + type(node).__name__.lower(), None)
         if method is None:
             raise GGRuntimeError("InternalError",
@@ -404,6 +423,9 @@ class Interpreter:
 
     def visit_boollit(self, node: A.BoolLit) -> bool:
         return node.value
+
+    def visit_maybelit(self, node: A.MaybeLit) -> bool:
+        return self.rng.getrandbits(1) == 1
 
     def visit_nillit(self, node: A.NilLit) -> None:
         return None
@@ -1077,6 +1099,29 @@ class Interpreter:
             "TypeError",
             f"cannot compare '{gg_type_name(a)}' with '{gg_type_name(b)}'", line=line)
 
+    @staticmethod
+    def _is_zero_literal(expr: Optional[A.Node]) -> bool:
+        """True for a literal zero divisor such as `0`, `0.0`, or `-0`."""
+        if isinstance(expr, (A.IntLit, A.FloatLit)):
+            return expr.value == 0
+        if isinstance(expr, A.Unary) and expr.op in ("+", "-"):
+            return Interpreter._is_zero_literal(expr.operand)
+        return False
+
+    @staticmethod
+    def _is_explicit_zero_divisor(node: Optional[A.Node]) -> bool:
+        """Whether the source explicitly wrote a literal zero divisor.
+
+        Dynamic zeroes (e.g. `x = 0; 1 / x` or `1 / (2 - 2)`) deliberately do
+        not count: those are usually real bugs and keep the clear message.
+        """
+        expr: Optional[A.Node] = None
+        if isinstance(node, A.Binary):
+            expr = node.right
+        elif isinstance(node, A.Assign):
+            expr = node.value
+        return Interpreter._is_zero_literal(expr)
+
     def apply_op(self, op: str, left: Any, right: Any,
                  node: Optional[A.Node] = None) -> Any:
         line = getattr(node, "line", None) if node is not None else None
@@ -1136,6 +1181,8 @@ class Interpreter:
         if op == "/":
             if is_number(left) and is_number(right):
                 if right == 0:
+                    if self.flavor and self._is_explicit_zero_divisor(node):
+                        fail(ZERO_DIVISION_MESSAGE, "ZeroDivisionError")
                     fail("division by zero", "ZeroDivisionError")
                 if is_int(left) and is_int(right):
                     return left // right
@@ -1146,6 +1193,8 @@ class Interpreter:
         if op == "%":
             if is_number(left) and is_number(right):
                 if right == 0:
+                    if self.flavor and self._is_explicit_zero_divisor(node):
+                        fail(ZERO_MODULO_MESSAGE, "ZeroDivisionError")
                     fail("division by zero", "ZeroDivisionError")
                 return left % right
             fail(f"unsupported operand types for %: '{gg_type_name(left)}' and "
@@ -1807,9 +1856,12 @@ class Interpreter:
 
 def run_source(source: str, argv: Optional[List[str]] = None,
                stdout: Optional[TextIO] = None, stdin: Optional[TextIO] = None,
-               debug: bool = False, filename: Optional[str] = None) -> int:
+               debug: bool = False, filename: Optional[str] = None,
+               flavor: bool = True, seed: Optional[int] = None,
+               step_limit: Optional[int] = None) -> int:
     from .parser import parse
     program = parse(source)
     interp = Interpreter(debug=debug, argv=argv, stdout=stdout, stdin=stdin,
-                         filename=filename)
+                         filename=filename, flavor=flavor, seed=seed,
+                         step_limit=step_limit)
     return interp.run(program)

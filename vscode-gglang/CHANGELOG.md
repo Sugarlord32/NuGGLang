@@ -3,6 +3,17 @@
 All notable changes to the GGLang VS Code extension are documented in this
 file.
 
+## [1.1.0] - 2026-12-30
+
+### Added
+
+- Highlighting for the `maybe` boolean literal and playful builtins (`dice`,
+  `coinflip`, `pick`, `shuffle`, `fortune`, `pray`), with snippets for `maybe`,
+  `pray()`, and `dice(...)`.
+- `gglang.startQuest` — **GGLang: Start Quest** command: pick a built-in
+  teaching quest in a Quick Pick and open a **GGLang Quest** terminal running
+  `quest <id>`.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added

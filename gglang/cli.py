@@ -9,6 +9,7 @@ from . import __version__
 from .errors import (
     GGError, GGExit, GGRuntimeError, GGSyntaxError, IncompleteInputError,
 )
+from .flavor import flavor_enabled_from_env
 from .interpreter import Interpreter
 from .lexer import Lexer, tokenize
 from .parser import Parser, parse
@@ -24,6 +25,7 @@ Usage:
   gglang --check <file.gg>       Check syntax without running
   gglang --tokens <file.gg>      Print the token stream
   gglang --ast <file.gg>         Print the parsed syntax tree
+  gglang quest [id] [file.gg]    Learn GGLang with interactive mini quests
 
 Options:
   -e, --eval CODE     Evaluate CODE
@@ -31,6 +33,8 @@ Options:
       --tokens        Print lexer tokens
       --ast           Print the AST
       --debug         Trace execution to stderr
+      --no-flavor     Disable playful error messages and notes
+      --seed N        Seed random builtins and `maybe`
   -v, --version       Show version
   -h, --help          Show this help
 
@@ -48,6 +52,8 @@ class _Options:
         self.tokens = False
         self.ast = False
         self.debug = False
+        self.flavor: Optional[bool] = None
+        self.seed: Optional[int] = None
 
 
 def _parse_args(argv: List[str]) -> Tuple[Optional[_Options], Optional[int]]:
@@ -63,6 +69,26 @@ def _parse_args(argv: List[str]) -> Tuple[Optional[_Options], Optional[int]]:
             return None, 0
         if arg == "--debug":
             opts.debug = True
+            i += 1
+            continue
+        if arg == "--no-flavor":
+            opts.flavor = False
+            i += 1
+            continue
+        if arg == "--seed" or arg.startswith("--seed="):
+            if arg.startswith("--seed="):
+                raw = arg.split("=", 1)[1]
+            else:
+                if i + 1 >= len(argv):
+                    sys.stderr.write("gglang: option --seed requires an argument\n")
+                    return None, 2
+                raw = argv[i + 1]
+                i += 1
+            try:
+                opts.seed = int(raw)
+            except ValueError:
+                sys.stderr.write("gglang: --seed expects an integer\n")
+                return None, 2
             i += 1
             continue
         if arg in ("-c", "--check"):
@@ -119,8 +145,15 @@ def _load(opts: _Options) -> Tuple[str, str]:
     return _read_source(opts.target), opts.target
 
 
-def _run_repl(debug: bool = False) -> int:
-    interp = Interpreter(debug=debug)
+def _use_flavor(opts: _Options) -> bool:
+    if opts.flavor is not None:
+        return opts.flavor
+    return flavor_enabled_from_env()
+
+
+def _run_repl(debug: bool = False, flavor: bool = True,
+              seed: Optional[int] = None) -> int:
+    interp = Interpreter(debug=debug, flavor=flavor, seed=seed)
     interactive = sys.stdin.isatty()
     if interactive:
         sys.stdout.write(f"GGLang {__version__} interactive session\n")
@@ -161,7 +194,7 @@ def _run_repl(debug: bool = False) -> int:
         except IncompleteInputError:
             continue
         except GGSyntaxError as exc:
-            sys.stdout.write(exc.format() + "\n")
+            sys.stdout.write(exc.format(flavor=flavor) + "\n")
             buffer.clear()
             continue
 
@@ -173,7 +206,7 @@ def _run_repl(debug: bool = False) -> int:
         except GGExit as exc:
             return exc.code
         except GGRuntimeError as exc:
-            sys.stdout.write(exc.format() + "\n")
+            sys.stdout.write(exc.format(flavor=flavor) + "\n")
         except KeyboardInterrupt:
             sys.stdout.write("\nInterrupted\n")
         except Exception as exc:  # pragma: no cover - internal safety net
@@ -183,19 +216,30 @@ def _run_repl(debug: bool = False) -> int:
 
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "quest":
+        from .quests import quest_main
+        return quest_main(argv[1:])
     opts, early = _parse_args(argv)
     if early is not None:
         return early
     assert opts is not None
+    use_flavor = _use_flavor(opts)
+
+    if opts.target == "quest" and opts.mode is None and not opts.check \
+            and not opts.tokens and not opts.ast:
+        from .quests import quest_main
+        return quest_main(opts.script_args)
 
     if opts.target == "repl" and opts.mode is None and not opts.check \
             and not opts.tokens and not opts.ast:
-        return _run_repl(debug=opts.debug)
+        return _run_repl(debug=opts.debug, flavor=use_flavor,
+                         seed=opts.seed)
 
     if opts.mode is None and opts.target is None:
         # No arguments: start the REPL when interactive, otherwise show usage.
         if sys.stdin.isatty():
-            return _run_repl(debug=opts.debug)
+            return _run_repl(debug=opts.debug, flavor=use_flavor,
+                             seed=opts.seed)
         sys.stdout.write(USAGE)
         return 0
 
@@ -210,7 +254,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             toks = tokenize(source)
         except GGError as exc:
-            sys.stderr.write(_format_error(exc, name) + "\n")
+            sys.stderr.write(_format_error(exc, name, use_flavor) + "\n")
             return 1
         for tok in toks:
             sys.stdout.write(f"{tok.line:>4}:{tok.col:<3} {tok.kind:<8} {tok.value!r}\n")
@@ -221,7 +265,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             lexer = Lexer(source)
             program = Parser(lexer.tokenize(), lexer.source).parse_program()
         except GGError as exc:
-            sys.stderr.write(_format_error(exc, name) + "\n")
+            sys.stderr.write(_format_error(exc, name, use_flavor) + "\n")
             return 1
         sys.stdout.write(repr(program) + "\n")
         return 0
@@ -230,7 +274,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         program = parse(source)
     except GGError as exc:
-        sys.stderr.write(_format_error(exc, name) + "\n")
+        sys.stderr.write(_format_error(exc, name, use_flavor) + "\n")
         return 1
 
     if opts.check:
@@ -239,13 +283,13 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # Execute -------------------------------------------------------------
     interp = Interpreter(debug=opts.debug, argv=opts.script_args,
-                         filename=name)
+                         filename=name, flavor=use_flavor, seed=opts.seed)
     try:
         return interp.run(program)
     except GGExit as exc:
         return exc.code
     except GGRuntimeError as exc:
-        sys.stderr.write(_format_error(exc, name) + "\n")
+        sys.stderr.write(_format_error(exc, name, use_flavor) + "\n")
         return 1
     except KeyboardInterrupt:
         sys.stderr.write("gglang: interrupted\n")
@@ -255,11 +299,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
 
 
-def _format_error(exc: GGError, name: str) -> str:
+def _format_error(exc: GGError, name: str, flavor: bool = False) -> str:
+    filename = name if name != "<eval>" else None
     if isinstance(exc, GGSyntaxError):
-        return exc.format(name if name != "<eval>" else None)
+        return exc.format(filename, flavor=flavor)
     if isinstance(exc, GGRuntimeError):
-        return exc.format(name if name != "<eval>" else None)
+        return exc.format(filename, flavor=flavor)
     return str(exc)
 
 

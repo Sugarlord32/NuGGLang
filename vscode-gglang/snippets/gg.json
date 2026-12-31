@@ -179,6 +179,21 @@
     ],
     "description": "Explicitly public method"
   },
+  "Random bool (maybe)": {
+    "prefix": "maybe",
+    "body": "maybe$0",
+    "description": "A bool literal that is true or false with 50/50 odds"
+  },
+  "Pray (no-op)": {
+    "prefix": "pray",
+    "body": "pray()$0",
+    "description": "Call the built-in pray() (does nothing; define your own pray() to override it)"
+  },
+  "Roll dice": {
+    "prefix": "dice",
+    "body": "dice(${1:20})$0",
+    "description": "Roll a random die from 1 to the given number of sides (default d6 with dice())"
+  },
   "Method definition": {
     "prefix": "method",
     "body": [

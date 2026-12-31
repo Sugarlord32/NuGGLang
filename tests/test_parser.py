@@ -18,6 +18,15 @@ def expr(source):
 
 
 class ParserBasicsTests(unittest.TestCase):
+    def test_maybe_literal(self):
+        node = expr("maybe")
+        self.assertIsInstance(node, A.MaybeLit)
+        # `p maybe` is a command call with `maybe` as its argument.
+        stmt = stmts("p maybe")[0]
+        self.assertIsInstance(stmt, A.ExprStmt)
+        self.assertIsInstance(stmt.expr, A.Call)
+        self.assertIsInstance(stmt.expr.args[0], A.MaybeLit)
+
     def test_declarations(self):
         prog = stmts("x: int = 1\ny := 2.5\nconst Z: str = 'z'\n@v: int\n@w := 3\n")
         self.assertIsInstance(prog[0], A.TypedDecl)

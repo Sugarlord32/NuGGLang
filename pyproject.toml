@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gglang"
-version = "1.0.0"
+version = "1.1.0"
 description = "GGLang - a small, dependency-free, Ruby-inspired programming language"
 readme = "README.md"
 requires-python = ">=3.10"

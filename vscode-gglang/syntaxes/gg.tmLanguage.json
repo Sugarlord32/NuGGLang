@@ -292,7 +292,7 @@
         },
         {
           "name": "constant.language.gg",
-          "match": "\\b(?:true|false|nil)(?![A-Za-z0-9_?!])"
+          "match": "\\b(?:true|false|maybe|nil)(?![A-Za-z0-9_?!])"
         },
         {
           "name": "variable.language.gg",
@@ -304,7 +304,7 @@
       "patterns": [
         {
           "name": "support.function.gg",
-          "match": "\\b(?:print|puts|p|input|len|type|assert|append|pop|remove|int|float|str|bool|symbol|abs|min|max|sum|sorted|range|read_file|write_file|exit)(?=\\s*\\()"
+          "match": "\\b(?:print|puts|p|input|len|type|assert|append|pop|remove|int|float|str|bool|symbol|abs|min|max|sum|sorted|range|read_file|write_file|exit|dice|coinflip|pick|shuffle|fortune|pray)(?=\\s*\\()"
         }
       ]
     },

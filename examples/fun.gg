@@ -1,0 +1,20 @@
+# Playful built-ins: maybe, pray(), dice, coinflip, pick, shuffle, fortune.
+# Try `gglang --seed 42 examples/fun.gg` for a reproducible run.
+
+pray()  # does nothing, successfully; returns nil
+puts "pray() returned: #{pray().inspect}"
+
+puts "maybe -> #{maybe} (type #{type(maybe)})"
+puts "dice() -> #{dice()}"
+puts "dice(20) -> #{dice(20)}"
+puts "coinflip() -> #{coinflip()}"
+puts "pick -> #{pick(["alpha", "beta", "gamma"])}"
+puts "shuffle -> #{shuffle([1, 2, 3, 4, 5]).inspect}"
+puts "fortune -> #{fortune()}"
+
+# A user-defined pray() shadows the built-in one.
+def pray()
+  "prayer answered!"
+end
+
+puts "custom pray() -> #{pray()}"

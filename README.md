@@ -3,7 +3,8 @@
 GGLang is a small, self-contained, Ruby-inspired programming language with
 belts (pipelines), typed coercion, immutable-by-default references with
 explicit `&mut` mutable borrows, private/public class methods, structured
-exceptions, constants, parallel universes, a REPL, a CLI, and a VS Code
+exceptions, constants, parallel universes, playful error flavor, random
+`maybe` booleans, interactive teaching quests, a REPL, a CLI, and a VS Code
 extension.
 
 The implementation uses **only the Python standard library**: a hand-written
@@ -13,7 +14,7 @@ third-party runtime dependencies.
 - CLI command: `gglang`
 - File extension: `.gg`
 - VS Code language id: `gg`
-- Version: `1.0.0`
+- Version: `1.1.0`
 
 ## Quick start
 
@@ -36,12 +37,19 @@ gglang -e 'puts "Hello, world!"'
 gglang -e 'puts [1, 2, 3] --> sum'
 ```
 
+Learn the language by doing with the built-in quests:
+
+```sh
+gglang quest
+gglang quest belt-basics
+```
+
 Start the interactive session with `gglang repl` (or just `gglang` on a
 terminal):
 
 ```text
 $ gglang repl
-GGLang 1.0.0 interactive session
+GGLang 1.1.0 interactive session
 Type 'exit' or press Ctrl-D to quit.
 gg> x = 5
 => 5
@@ -61,6 +69,7 @@ gglang repl                    Start an interactive session
 gglang --check <file.gg>       Check syntax without running
 gglang --tokens <file.gg>      Print the token stream
 gglang --ast <file.gg>         Print the parsed syntax tree
+gglang quest [id] [file.gg]    Learn GGLang with interactive mini quests
 
 Options:
   -e, --eval CODE     Evaluate CODE
@@ -68,6 +77,8 @@ Options:
       --tokens        Print lexer tokens
       --ast           Print the AST
       --debug         Trace execution to stderr
+      --no-flavor     Disable playful error messages and notes
+      --seed N        Seed random builtins and `maybe`
   -v, --version       Show version
   -h, --help          Show this help
 ```
@@ -76,6 +87,51 @@ Arguments after a script filename are available in the `ARGV` list. If the
 program defines a top-level `main` function, it is called after the module body
 runs: zero-argument `main()` or one-argument `main(ARGV)`. If `main` returns an
 integer, that becomes the process exit code.
+
+## Quests
+
+`gglang quest` is a built-in, interactive way to learn GGLang. Each quest has a
+short lesson, starter code, hints, tests, and a reference solution:
+
+```sh
+gglang quest                         # list all quests
+gglang quest belt-basics             # start an interactive quest
+gglang quest belt-basics --hint      # show the prompt and hints
+gglang quest belt-basics --solution  # show the reference solution
+gglang quest belt-basics --start     # write belt-basics.gg to edit
+gglang quest belt-basics belt-basics.gg  # check a saved solution file
+```
+
+Inside an interactive quest, type GGLang code as you would in the REPL; your
+definitions stay loaded. Use `:check` to run the tests, `:hint` for the next
+nudge, `:solution` to reveal the reference answer, and `:exit` to leave.
+
+```text
+quest> def double(x)
+....>   x * 2
+....> end
+quest> def pipeline(x)
+....>   x --> double
+....> end
+quest> :check
+Quest complete: Belt Basics!
+All checks passed. Nice work.
+```
+
+The quest path covers, in order:
+
+1. `belt-basics` — `def` and `-->`
+2. `tap-and-assign` — `->>` and `-:>`
+3. `coercion-belt` — typed parameters, `~~>`, and `_`
+4. `references` — `&`, `&mut`, and reference parameters
+5. `exceptions` — `begin`, `rescue`, and `raise`
+6. `classes` — classes, `@ivars`, and private methods
+7. `universes` — `--< ... >--`, `_`, and `>-- sum`
+8. `fun-and-maybe` — `maybe`, `pray()`, and the random builtins
+
+Quest checks use a fixed random seed and a step limit, so results are
+repeatable and accidental infinite loops report a clear error instead of
+hanging.
 
 ## Language guide
 
@@ -88,7 +144,7 @@ Built-in value types include:
 | `int` | `42`, `0xFF`, `0b1010`, `0o755`, `1_000` |
 | `float` | `3.14`, `1.5e-3` |
 | `str` | `"hello"`, `'single'`, interpolation `"x = #{x}"` |
-| `bool` | `true`, `false` |
+| `bool` | `true`, `false`, `maybe` (50/50 random bool) |
 | `nil` | `nil` |
 | `list` | `[1, 2, 3]` |
 | `dict` | `{:a => 1, :b => 2}` or `{"a" => 1}` |
@@ -99,6 +155,20 @@ Built-in value types include:
 
 Type aliases such as `integer`, `string`, `boolean`, `number`, `array`, `hash`,
 `map`, and `any` are accepted in type annotations.
+
+`maybe` is a boolean literal that flips a fair coin each time it is evaluated:
+it produces `true` or `false` with 50/50 odds. It has type `bool`, works in any
+expression or condition, and is reproducible with `--seed`:
+
+```ruby
+puts maybe          # true or false
+if maybe
+  puts "the coin said yes"
+end
+```
+
+Every evaluation is independent, so `maybe == maybe` is itself a 50/50 coin
+flip (two separate flips), not a guaranteed `true`.
 
 ### Variables, declarations and constants
 
@@ -276,6 +346,28 @@ Built-in exception names:
 
 `CoercionError` is a subtype of `TypeError`; standard exception subclasses can
 be caught as `Exception`.
+
+#### Error flavor
+
+GGLang is meant to be fun even when code breaks. Uncaught errors printed by the
+CLI and REPL end with a rotating passive-aggressive note:
+
+```text
+ZeroDivisionError: really, man. divided by 0. (line 1 in demo.gg)
+  note: wow, expert programmer here.
+```
+
+A literal zero divisor (`1 / 0`, `x /= 0`, `1 % 0`) gets the playful
+`"really, man. divided by 0."` message, or `"really, man. modulo 0."` for `%`.
+Computed zero divisors such as `x = 0; 1 / x` or `1 / (2 - 2)` keep the clear
+`"division by zero"` message so real bugs stay easy to read. Either way, the
+error is still a normal catchable `ZeroDivisionError`, and rescue handlers see
+the chosen message.
+
+Flavor is display-only for uncaught errors and works for syntax errors and
+`TimelineCasualtyError` too. Disable it with `--no-flavor` or
+`GGLANG_FLAVOR=0`; library callers can pass `flavor=False` to `Interpreter` or
+`run_source`.
 
 ### References
 
@@ -464,7 +556,8 @@ a syntax error.
 
 `print`, `puts`, `p`, `input`, `len`, `type`, `assert`, `int`, `float`, `str`,
 `bool`, `symbol`, `append`, `pop`, `remove`, `abs`, `min`, `max`, `sum`,
-`sorted`, `range`, `read_file`, `write_file`, `exit`.
+`sorted`, `range`, `read_file`, `write_file`, `exit`, `dice`, `coinflip`,
+`pick`, `shuffle`, `fortune`, `pray`.
 
 Notes:
 
@@ -477,6 +570,39 @@ Notes:
 - `min`/`max` accept either a collection or multiple arguments.
 - `int()`, `float()`, `str()`, `bool()`, `symbol()` perform explicit casts.
 - `read_file(path)` / `write_file(path, content)` provide basic file access.
+
+#### Fun and randomness
+
+```ruby
+maybe              # true or false, 50/50
+dice()             # 1..6
+dice(20)           # 1..20
+coinflip()         # true or false, 50/50
+pick(["a", "b"])   # random list item; also accepts str and range
+shuffle([1, 2, 3]) # new shuffled list; the original is untouched
+fortune()          # a random developer fortune
+pray()             # does nothing, successfully; returns nil
+```
+
+- `dice(sides)` defaults to 6 sides and requires an integer of at least 1.
+- `pick(items)` returns `nil` for an empty list, string, or range; otherwise it
+  returns a uniformly chosen element. It accepts lists, strings, and ranges.
+- `shuffle(items)` returns a new shuffled list for a list or range and never
+  mutates its argument.
+- `pray()` takes no arguments, prints nothing, and returns `nil`, so it never
+  errors. A user-defined `def pray() ... end` shadows the builtin (top-level
+  definitions sit in front of the builtin scope), so you can make it answer.
+- All random features (`maybe`, `dice`, `coinflip`, `pick`, `shuffle`,
+  `fortune`) use one interpreter RNG. Pass `--seed N` (or `--seed=N`) to the
+  CLI, or `seed=N` to `Interpreter` / `run_source`, for reproducible output.
+
+```ruby
+# Users can replace the built-in no-op pray():
+def pray()
+  "answered!"
+end
+puts pray()   # answered!
+```
 
 ### Built-in methods
 
@@ -516,6 +642,8 @@ Runnable examples live in [`examples/`](examples):
   `begin`/`rescue`/`ensure`
 - `classes.gg` — classes, inheritance, method visibility, constants, list
   methods
+- `fun.gg` — `maybe`, `pray()`, `dice`, `coinflip`, `pick`, `shuffle`, and
+  `fortune()` (try it with `--seed 42`)
 
 Run them all:
 
@@ -526,24 +654,28 @@ for f in examples/*.gg; do gglang "$f"; done
 ## VS Code extension
 
 The extension lives in [`vscode-gglang/`](vscode-gglang/) and its packaged VSIX
-is [`vscode-gglang/gglang-1.0.0.vsix`](vscode-gglang/gglang-1.0.0.vsix).
+is [`vscode-gglang/gglang-1.1.0.vsix`](vscode-gglang/gglang-1.1.0.vsix).
 
 Features:
 
 - Syntax highlighting for `.gg` files, including all belt operators (`-->`,
   `->>`, `~~>`, `-:>`), parallel-universe markers (`--<`, `>--`), immutable
-  and mutable references (`&x`, `&mut x`), and `private` / `public` method
-  visibility modifiers, plus strings with interpolation, numbers, keywords,
-  types, builtins, symbols, constants, and punctuation.
+  and mutable references (`&x`, `&mut x`), `private` / `public` method
+  visibility modifiers, the `maybe` boolean literal, and fun builtins
+  (`dice`, `coinflip`, `pick`, `shuffle`, `fortune`, `pray`), plus strings with
+  interpolation, numbers, keywords, types, builtins, symbols, constants, and
+  punctuation.
 - Language configuration: comments, brackets, auto-closing, folding, and
   indentation rules.
 - Snippets for functions, classes, control flow, exceptions, typed/inferred
   variables, constants, belts, tap belts, flat/nested parallel universes,
-  reference parameters, and private/public methods.
+  reference parameters, private/public methods, `maybe`, `pray()`, and `dice`.
 - Commands:
   - **GGLang: Run File** (`gglang.runFile`, `Ctrl+Alt+R` / `Cmd+Alt+R`)
   - **GGLang: Check File** (`gglang.checkFile`, `Ctrl+Alt+C` / `Cmd+Alt+C`)
   - **GGLang: Start REPL** (`gglang.startRepl`)
+  - **GGLang: Start Quest** (`gglang.startQuest`) — pick a teaching quest and
+    open it in a terminal
 - `gglang.executable` setting (default `gglang`; supports command arguments such
   as `python3 -m gglang`).
 - Problems-panel diagnostics parsed from compiler/checker errors, including
@@ -552,7 +684,7 @@ Features:
 Install the packaged extension:
 
 ```sh
-code --install-extension vscode-gglang/gglang-1.0.0.vsix
+code --install-extension vscode-gglang/gglang-1.1.0.vsix
 ```
 
 See [`vscode-gglang/README.md`](vscode-gglang/README.md) for full extension
@@ -566,9 +698,10 @@ The test suite uses Python's built-in `unittest`:
 python3 -m unittest discover -s tests -q
 ```
 
-There are 371 tests covering the lexer, parser, core evaluation, builtins,
-control flow, functions/classes and method visibility, belts/references,
-exceptions, and parallel universes.
+There are 430 tests covering the lexer, parser, core evaluation, builtins,
+fun builtins and `maybe`, control flow, functions/classes and method
+visibility, belts/references, exceptions, error flavor, parallel universes,
+and the quest system.
 
 Useful checks:
 
@@ -588,9 +721,11 @@ gglang/
   ast.py                   AST dataclasses
   interpreter.py           Tree-walking evaluator, belts, universes, classes
   runtime.py               Runtime values, environments, refs, exception types
-  builtins.py              Built-in functions and methods
+  builtins.py              Built-in functions, methods, fun builtins, fortunes
+  flavor.py                Playful zero-division messages and error notes
+  quests.py                Interactive teaching quests and their test checks
   errors.py                Syntax/runtime error types incl. TimelineCasualtyError
-  cli.py                   CLI flags, file/eval runner, REPL
+  cli.py                   CLI flags, file/eval runner, REPL, quests
   __main__.py              `python -m gglang` entry point
 tests/                     unittest suite
 examples/                  Runnable example programs

@@ -189,6 +189,12 @@ class BoolLit(Node):
 
 
 @dataclass
+class MaybeLit(Node):
+    """`maybe`: a bool decided by a 50/50 coin flip when evaluated."""
+    pass
+
+
+@dataclass
 class NilLit(Node):
     pass
 

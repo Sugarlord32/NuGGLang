@@ -11,7 +11,8 @@ from gglang.parser import parse
 
 
 def run(source: str, argv: Optional[List[str]] = None,
-        stdin: str = "") -> Tuple[str, int]:
+        stdin: str = "", flavor: bool = True,
+        seed: Optional[int] = None) -> Tuple[str, int]:
     """Run source, returning (stdout, exit_code).
 
     Runtime errors and syntax errors are allowed to propagate so tests can
@@ -20,7 +21,8 @@ def run(source: str, argv: Optional[List[str]] = None,
     """
     out = io.StringIO()
     interp = Interpreter(argv=list(argv or []), stdout=out,
-                         stdin=io.StringIO(stdin), filename="<test>")
+                         stdin=io.StringIO(stdin), filename="<test>",
+                         flavor=flavor, seed=seed)
     program = parse(source)
     try:
         code = interp.run(program)
@@ -30,11 +32,13 @@ def run(source: str, argv: Optional[List[str]] = None,
 
 
 def run_error(source: str, argv: Optional[List[str]] = None,
-              stdin: str = "") -> GGRuntimeError:
+              stdin: str = "", flavor: bool = True,
+              seed: Optional[int] = None) -> GGRuntimeError:
     """Run source and return the GGRuntimeError it raises."""
     out = io.StringIO()
     interp = Interpreter(argv=list(argv or []), stdout=out,
-                         stdin=io.StringIO(stdin), filename="<test>")
+                         stdin=io.StringIO(stdin), filename="<test>",
+                         flavor=flavor, seed=seed)
     program = parse(source)
     try:
         interp.run(program)

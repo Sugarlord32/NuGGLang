@@ -336,6 +336,97 @@ def _fn_symbol(interp, args, line):
     return Symbol(args[0])
 
 
+# -- Fun built-ins ----------------------------------------------------------
+
+FORTUNES: List[str] = [
+    "Today is a great day to add one more belt.",
+    "Your next bug is already afraid of you.",
+    "A parallel universe is rooting for you.",
+    "The timeline where this works is closer than it looks.",
+    "An unexpected nil will teach you something.",
+    "You will write a function that works on the first try. Eventually.",
+    "Beware of off-by-one errors. Especially the second one.",
+    "Your code will compile. Running it is another matter.",
+    "A wild maybe will land in your favor.",
+    "The rubber duck believes in you.",
+    "Someone will read your code and smile. Or scream. Either counts.",
+    "You are one refactor away from greatness.",
+    "A semicolon is not a personality. But it helps.",
+    "Fortune favors the well-tested.",
+    "Keep calm and add another test.",
+    "The best error message is the one you never need.",
+    "Your future self says thanks for the comments.",
+    "To understand recursion, you must first understand recursion.",
+]
+
+
+def _fn_dice(interp, args, line):
+    check_arg_count(interp, "dice", args, 0, 1, line)
+    sides = 6
+    if args:
+        sides = args[0]
+        if not is_int(sides):
+            _err(interp, "TypeError",
+                 f"dice() expects an integer number of sides, got "
+                 f"'{gg_type_name(sides)}'", line)
+        if sides < 1:
+            _err(interp, "ValueError", "dice() needs at least 1 side", line)
+    return interp.rng.randint(1, sides)
+
+
+def _fn_coinflip(interp, args, line):
+    check_arg_count(interp, "coinflip", args, 0, 0, line)
+    return interp.rng.getrandbits(1) == 1
+
+
+def _fn_pick(interp, args, line):
+    check_arg_count(interp, "pick", args, 1, 1, line)
+    value = args[0]
+    if isinstance(value, list):
+        if not value:
+            return None
+        return value[interp.rng.randrange(len(value))]
+    if isinstance(value, str):
+        if not value:
+            return None
+        return value[interp.rng.randrange(len(value))]
+    if isinstance(value, RangeValue):
+        items = list(value)
+        if not items:
+            return None
+        return items[interp.rng.randrange(len(items))]
+    _err(interp, "TypeError",
+         f"pick() expects a list, str, or range, got '{gg_type_name(value)}'",
+         line)
+
+
+def _fn_shuffle(interp, args, line):
+    check_arg_count(interp, "shuffle", args, 1, 1, line)
+    value = args[0]
+    if isinstance(value, list):
+        items = list(value)
+    elif isinstance(value, RangeValue):
+        items = list(value)
+    else:
+        _err(interp, "TypeError",
+             f"shuffle() expects a list or range, got '{gg_type_name(value)}'",
+             line)
+    interp.rng.shuffle(items)
+    return items
+
+
+def _fn_fortune(interp, args, line):
+    check_arg_count(interp, "fortune", args, 0, 0, line)
+    return interp.rng.choice(FORTUNES)
+
+
+def _fn_pray(interp, args, line):
+    check_arg_count(interp, "pray", args, 0, 0, line)
+    # Does absolutely nothing, successfully. User-defined `pray` shadows this
+    # builtin because top-level definitions live in front of the builtin root.
+    return None
+
+
 BUILTIN_FUNCTIONS: Dict[str, Callable[[Any, List[Any], Optional[int]], Any]] = {
     "print": _fn_print,
     "puts": _fn_puts,
@@ -361,6 +452,12 @@ BUILTIN_FUNCTIONS: Dict[str, Callable[[Any, List[Any], Optional[int]], Any]] = {
     "write_file": _fn_write_file,
     "exit": _fn_exit,
     "symbol": _fn_symbol,
+    "dice": _fn_dice,
+    "coinflip": _fn_coinflip,
+    "pick": _fn_pick,
+    "shuffle": _fn_shuffle,
+    "fortune": _fn_fortune,
+    "pray": _fn_pray,
 }
 
 

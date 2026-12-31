@@ -2,7 +2,7 @@
   "name": "gglang",
   "displayName": "GGLang",
   "description": "GGLang language support for VS Code: syntax highlighting, snippets, run/check commands, diagnostics, and a REPL launcher.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "gglang",
   "license": "Apache-2.0",
   "engines": {
@@ -25,7 +25,8 @@
     "onLanguage:gg",
     "onCommand:gglang.runFile",
     "onCommand:gglang.checkFile",
-    "onCommand:gglang.startRepl"
+    "onCommand:gglang.startRepl",
+    "onCommand:gglang.startQuest"
   ],
   "contributes": {
     "languages": [
@@ -72,6 +73,12 @@
         "title": "Start REPL",
         "category": "GGLang",
         "icon": "$(terminal)"
+      },
+      {
+        "command": "gglang.startQuest",
+        "title": "Start Quest",
+        "category": "GGLang",
+        "icon": "$(book)"
       }
     ],
     "menus": {
@@ -86,6 +93,10 @@
         },
         {
           "command": "gglang.startRepl",
+          "when": "true"
+        },
+        {
+          "command": "gglang.startQuest",
           "when": "true"
         }
       ],

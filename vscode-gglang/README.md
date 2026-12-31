@@ -30,6 +30,9 @@ Ruby-inspired programming language.
   mutable `&mut x` references, and `private` / `public` method modifiers.
   Snippets cover immutable and mutable reference parameters plus private and
   public one-line method definitions.
+- **Fun builtins**: highlights `maybe` as a boolean literal and the playful
+  builtins `dice`, `coinflip`, `pick`, `shuffle`, `fortune`, and `pray`.
+  Snippets cover `maybe`, `pray()`, and `dice(...)`.
 - **Snippets** for common GGLang constructs (see the table below).
 - **Run File** command: saves the current `.gg` file and runs it in an
   integrated terminal named **GGLang**.
@@ -38,6 +41,8 @@ Ruby-inspired programming language.
   `path:line:column: message` errors into Problems-panel diagnostics.
 - **Start REPL** command: opens a **GGLang REPL** terminal running
   `<gglang.executable> repl`.
+- **Start Quest** command: shows the built-in teaching quests in a Quick Pick
+  and opens a **GGLang Quest** terminal running `<gglang.executable> quest <id>`.
 - Configurable interpreter command via the `gglang.executable` setting.
 
 ## Requirements
@@ -57,11 +62,11 @@ This provides the `gglang` command used by default.
 
 ## Installation
 
-This extension is distributed as a VSIX package. Install `gglang-1.0.0.vsix`
+This extension is distributed as a VSIX package. Install `gglang-1.1.0.vsix`
 either from the command line:
 
 ```sh
-code --install-extension gglang-1.0.0.vsix
+code --install-extension gglang-1.1.0.vsix
 ```
 
 or from VS Code via **Extensions: Install from VSIX...** in the Command Palette.
@@ -91,6 +96,7 @@ Open any `.gg` file. The status bar language mode should read **GGLang** (or
 | **GGLang: Run File** | `gglang.runFile` | Saves the active `.gg` editor (if it is not a `.gg` file, prompts you to choose one) and runs `<gglang.executable> <file>` in a terminal named **GGLang**. An existing **GGLang** terminal is reused. |
 | **GGLang: Check File** | `gglang.checkFile` | Saves the file and runs `<gglang.executable> --check <file>` via `child_process.execFile`. Output appears in the **GGLang** Output channel: successful checks print `syntax OK`, failures print stderr and publish diagnostics parsed from `path:line:column: message` lines. |
 | **GGLang: Start REPL** | `gglang.startRepl` | Opens a terminal named **GGLang REPL** and runs `<gglang.executable> repl`. |
+| **GGLang: Start Quest** | `gglang.startQuest` | Lets you pick one of the built-in teaching quests, then opens a terminal named **GGLang Quest** running `<gglang.executable> quest <id>`. |
 
 When Run File or Check File is invoked from the Command Palette with no active
 `.gg` editor, a file picker is shown. Unsaved `.gg` documents are saved first;
@@ -148,6 +154,9 @@ Type the prefix in a `.gg` file and press `Tab` (or accept the suggestion).
 | `refmut` | Mutable reference parameter (`&mut name: Type`) |
 | `privdef` | Private method (`private def ...`) |
 | `pubdef` | Explicitly public method (`public def ...`) |
+| `maybe` | Random boolean literal (`maybe`, 50/50 true or false) |
+| `pray` | Built-in no-op `pray()` call |
+| `dice` | Dice roll (`dice(20)`) |
 | `method` | Method definition with typed parameter and return type |
 
 ## How Check File output becomes diagnostics
@@ -170,13 +179,13 @@ diagnostics for the file and logs `syntax OK`.
   `gglang.executable` to the full path of the interpreter (or to
   `python3 -m gglang`).
 - **Run File opens a terminal but the command fails** — check the **GGLang**
-  terminal for the shell error. The Run and REPL commands send a quoted command
-  line to your default integrated terminal.
+  terminal for the shell error. The Run, REPL, and Quest commands send a quoted
+  command line to your default integrated terminal.
 - **Paths containing spaces or quotes** — file paths passed to the terminal are
   quoted in POSIX single-quoted form (`'...'`, with embedded quotes escaped as
   `'\''`). Check File uses `child_process.execFile` and passes arguments
-  without shell quoting, so any path works. On Windows, the Run and REPL
-  commands assume a shell that understands POSIX single quoting (for example
+  without shell quoting, so any path works. On Windows, the Run, REPL, and
+  Quest commands assume a shell that understands POSIX single quoting (for example
   Git Bash, WSL, or PowerShell for simple paths); if your default terminal is
   `cmd.exe`, configure a POSIX-style default profile or invoke the interpreter
   directly with Check File.
@@ -212,7 +221,7 @@ node --check extension.js
 
 To try the extension without packaging, open this `vscode-gglang` folder in VS
 Code and press `F5` to launch an Extension Development Host. You can also copy
-or symlink the folder into `~/.vscode/extensions/gglang.gglang-1.0.0`.
+or symlink the folder into `~/.vscode/extensions/gglang.gglang-1.1.0`.
 
 ## Packaging
 
@@ -225,14 +234,14 @@ npx --yes @vscode/vsce package --allow-missing-repository \
 ```
 
 The base URL flags let `vsce` validate relative links (such as `LICENSE`) when
-the manifest has no repository field. This produces `gglang-1.0.0.vsix` in the
+the manifest has no repository field. This produces `gglang-1.1.0.vsix` in the
 extension directory. The package includes `package.json`, `extension.js`, the
 grammar, language configuration, snippets, README, CHANGELOG, and LICENSE.
 
 To verify the archive contents:
 
 ```sh
-unzip -l gglang-1.0.0.vsix
+unzip -l gglang-1.1.0.vsix
 ```
 
 ## License

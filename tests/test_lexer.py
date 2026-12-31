@@ -125,6 +125,7 @@ class LexerTests(unittest.TestCase):
             ("KEYWORD", "if"), ("KEYWORD", "true"), ("KEYWORD", "then"),
             ("KEYWORD", "nil"), ("KEYWORD", "end"),
         ])
+        self.assertEqual(kinds("maybe"), [("KEYWORD", "maybe")])
 
     def test_operators_longest_match(self):
         src = ("--> ~~> -:> := => -> ** ... .. == != <= >= && || "

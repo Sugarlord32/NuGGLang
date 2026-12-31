@@ -8,11 +8,24 @@ const DEFAULT_EXECUTABLE = 'gglang';
 const OUTPUT_CHANNEL_NAME = 'GGLang';
 const RUN_TERMINAL_NAME = 'GGLang';
 const REPL_TERMINAL_NAME = 'GGLang REPL';
+const QUEST_TERMINAL_NAME = 'GGLang Quest';
 const DIAGNOSTIC_SOURCE = 'gglang';
+
+const QUEST_CHOICES = [
+  { id: 'belt-basics', label: '1. Belt Basics', detail: 'def and -->' },
+  { id: 'tap-and-assign', label: '2. Tap & Assign', detail: '->> and -:>' },
+  { id: 'coercion-belt', label: '3. Coercion Belt', detail: 'typed params, ~~>, and _' },
+  { id: 'references', label: '4. Reference Rules', detail: '&, &mut, and reference parameters' },
+  { id: 'exceptions', label: '5. Safe Landing', detail: 'begin, rescue, and raise' },
+  { id: 'classes', label: '6. Class Act', detail: 'classes, @ivars, and private methods' },
+  { id: 'universes', label: '7. Split the Timeline', detail: '--< ... >--, _, and >-- sum' },
+  { id: 'fun-and-maybe', label: '8. Chaos Carnival', detail: 'maybe, pray(), and random builtins' },
+];
 
 let outputChannel;
 let diagnosticCollection;
 let replTerminal;
+let questTerminal;
 
 function activate(context) {
   outputChannel = vscode.window.createOutputChannel(OUTPUT_CHANNEL_NAME);
@@ -23,7 +36,8 @@ function activate(context) {
     diagnosticCollection,
     vscode.commands.registerCommand('gglang.runFile', (uri) => runFile(uri)),
     vscode.commands.registerCommand('gglang.checkFile', (uri) => checkFile(uri)),
-    vscode.commands.registerCommand('gglang.startRepl', () => startRepl())
+    vscode.commands.registerCommand('gglang.startRepl', () => startRepl()),
+    vscode.commands.registerCommand('gglang.startQuest', () => startQuest())
   );
 
   if (typeof vscode.window.onDidCloseTerminal === 'function') {
@@ -32,21 +46,26 @@ function activate(context) {
         if (terminal === replTerminal) {
           replTerminal = undefined;
         }
+        if (terminal === questTerminal) {
+          questTerminal = undefined;
+        }
       })
     );
   }
 }
 
 function deactivate() {
-  if (replTerminal) {
-    const terminal = replTerminal;
-    replTerminal = undefined;
-    try {
-      terminal.dispose();
-    } catch (_error) {
-      // The terminal may already have been closed by the user.
+  for (const terminal of [replTerminal, questTerminal]) {
+    if (terminal) {
+      try {
+        terminal.dispose();
+      } catch (_error) {
+        // The terminal may already have been closed by the user.
+      }
     }
   }
+  replTerminal = undefined;
+  questTerminal = undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -555,6 +574,48 @@ async function startRepl() {
     terminal.sendText(commandLine, true);
   } catch (error) {
     showCommandError('start the GGLang REPL', error);
+  }
+}
+
+async function startQuest() {
+  try {
+    const executable = getExecutableConfig();
+    if (!executable) {
+      showEmptyExecutableError();
+      return;
+    }
+
+    const choice = await vscode.window.showQuickPick(QUEST_CHOICES, {
+      placeHolder: 'Choose a GGLang quest',
+      matchOnDetail: true,
+    });
+    if (!choice) {
+      return;
+    }
+
+    const commandLine = buildShellCommand(executable.tokens, ['quest', choice.id]);
+
+    if (questTerminal) {
+      const oldTerminal = questTerminal;
+      questTerminal = undefined;
+      try {
+        oldTerminal.dispose();
+      } catch (_error) {
+        // Ignore a terminal that was already disposed.
+      }
+    }
+
+    const options = { name: QUEST_TERMINAL_NAME };
+    const cwd = workspaceDirectory();
+    if (cwd) {
+      options.cwd = cwd;
+    }
+    const terminal = vscode.window.createTerminal(options);
+    questTerminal = terminal;
+    terminal.show(false);
+    terminal.sendText(commandLine, true);
+  } catch (error) {
+    showCommandError('start the GGLang quest', error);
   }
 }
 
